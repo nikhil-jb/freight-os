@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Freight OS">
+<title>Freight OS</title>
+<style>
+:root {
+  --bg:      #07090f;
+  --surf:    #0d1117;
+  --card:    #111827;
+  --bdr:     #1a2540;
+  --faint:   #1e293b;
+  --amber:   #f59e0b;
+  --amberD:  rgba(245,158,11,.13);
+  --green:   #22c55e;
+  --greenD:  rgba(34,197,94,.12);
+  --red:     #ef4444;
+  --redD:    rgba(239,68,68,.12);
+  --blue:    #38bdf8;
+  --blueD:   rgba(56,189,248,.12);
+  --purple:  #a78bfa;
+  --purpleD: rgba(167,139,250,.12);
+  --text:    #e2e8f0;
+  --muted:   #64748b;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--text);min-height:100vh;font-family:'Courier New',Menlo,monospace;font-size:14px}
+input,select,textarea,button{font-family:inherit;font-size:14px}
+
+/* NAV */
+#nav{position:sticky;top:0;z-index:200;background:var(--surf);border-bottom:2px solid var(--bdr);display:flex;align-items:stretch;padding:0 12px;overflow-x:auto;-webkit-overflow-scrolling:touch;gap:0}
+.logo{display:flex;align-items:center;gap:10px;padding:11px 14px 11px 0;border-right:1px solid var(--bdr);margin-right:8px;flex-shrink:0}
+.logo-t{font-size:13px;font-weight:800;color:var(--amber);letter-spacing:3px}
+.logo-s{font-size:9px;color:var(--muted);letter-spacing:2px}
+.nav-btn{padding:0 13px;background:transparent;border:none;border-bottom:3px solid transparent;color:var(--muted);font-weight:600;cursor:pointer;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-family:inherit;white-space:nowrap;flex-shrink:0;transition:color .15s}
+.nav-btn.active{color:var(--amber);border-bottom-color:var(--amber)}
+.nav-btn:hover{color:var(--text)}
+#exportBtn{margin-left:auto;align-self:center;padding:7px 13px;background:var(--greenD);border:1px solid rgba(34,197,94,.35);border-radius:6px;color:var(--green);font-weight:700;cursor:pointer;font-size:11px;letter-spacing:1px;flex-shrink:0;white-space:nowrap}
+
+/* FILTER BAR */
+#filterBar{background:var(--surf);border-bottom:1px solid var(--bdr);padding:9px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#filterBar select,#filterBar input{padding:7px 10px;background:var(--bg);border:1px solid var(--bdr);border-radius:6px;color:var(--text);font-size:12px;outline:none}
+#filterBar input{flex:1;min-width:160px}
+#tripCount{color:var(--muted);font-size:12px;white-space:nowrap;margin-left:auto}
+
+/* MAIN */
+#main{max-width:1100px;margin:0 auto;padding:22px 14px 60px}
+
+/* SECTION HEAD */
+.sh{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);font-weight:700;border-bottom:1px solid var(--bdr);padding-bottom:8px;margin-bottom:16px}
+
+/* STAT GRID */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:26px}
+.stat-card{background:var(--card);border:1px solid var(--bdr);border-radius:10px;padding:16px 18px}
+.stat-label{font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:5px}
+.stat-val{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.stat-sub{font-size:11px;color:var(--muted);margin-top:3px}
+
+/* TRIP CARD */
+.trip-card{background:var(--card);border:1px solid var(--bdr);border-radius:10px;padding:14px 16px;margin-bottom:10px;border-left:3px solid var(--blue)}
+.trip-card.Completed{border-left-color:var(--green)}
+.trip-card.In\ Transit{border-left-color:var(--amber)}
+.trip-card.Scheduled{border-left-color:var(--blue)}
+.trip-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.trip-route{flex:1;font-weight:700;font-size:14px;min-width:160px}
+.trip-route .from{color:var(--amber)}
+.trip-route .arrow{color:var(--muted);margin:0 6px}
+.trip-route .to{color:var(--blue)}
+.trip-meta{font-size:11px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.field-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:10px}
+.field-box{background:var(--bg);border:1px solid var(--faint);border-radius:6px;padding:8px 10px}
+.field-label{font-size:9px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:3px}
+.field-val{font-size:13px;font-weight:600}
+.trip-notes{font-size:11px;color:var(--muted);border-top:1px solid var(--bdr);padding-top:8px;margin-bottom:8px}
+.trip-actions{display:flex;gap:7px;flex-wrap:wrap}
+.act-btn{padding:5px 12px;border-radius:5px;border:none;font-weight:700;cursor:pointer;font-size:11px;letter-spacing:.5px;font-family:inherit}
+
+/* TAG */
+.tag{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 9px;border-radius:20px;border:1px solid}
+.tag-green{color:var(--green);background:var(--greenD);border-color:rgba(34,197,94,.3)}
+.tag-amber{color:var(--amber);background:var(--amberD);border-color:rgba(245,158,11,.3)}
+.tag-blue{color:var(--blue);background:var(--blueD);border-color:rgba(56,189,248,.3)}
+.tag-purple{color:var(--purple);background:var(--purpleD);border-color:rgba(167,139,250,.3)}
+
+/* FORM */
+.form-card{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:22px}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:18px}
+.form-group label{display:block;font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:5px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:9px 11px;background:var(--bg);color:var(--text);border:1px solid var(--bdr);border-radius:6px;outline:none;font-size:13px;transition:border-color .15s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--amber)}
+.form-group textarea{min-height:68px;resize:vertical}
+.preview-box{padding:13px 16px;background:var(--bg);border:1px solid rgba(245,158,11,.3);border-radius:8px;margin-bottom:16px;display:flex;gap:22px;flex-wrap:wrap}
+.preview-item label{font-size:9px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;display:block;margin-bottom:3px}
+.preview-item .pval{font-size:17px;font-weight:800}
+.fuel-preview{padding:12px 16px;background:var(--greenD);border:1px solid rgba(34,197,94,.3);border-radius:8px;margin-bottom:16px;display:flex;gap:22px;flex-wrap:wrap}
+.form-actions{display:flex;gap:10px;margin-top:4px}
+.btn-primary{padding:11px 32px;background:var(--amber);border:none;border-radius:6px;color:#000;font-weight:800;cursor:pointer;font-size:12px;letter-spacing:1px;font-family:inherit}
+.btn-secondary{padding:11px 22px;background:transparent;border:1.5px solid var(--bdr);border-radius:6px;color:var(--muted);cursor:pointer;font-size:13px;font-family:inherit}
+.btn-green{padding:10px 26px;background:var(--green);border:none;border-radius:6px;color:#000;font-weight:800;cursor:pointer;font-size:12px;letter-spacing:1px;font-family:inherit}
+
+/* PAY TABLE */
+.pay-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead tr{border-bottom:2px solid var(--bdr)}
+th{padding:9px 11px;text-align:left;color:var(--muted);font-weight:700;letter-spacing:1.5px;text-transform:uppercase;font-size:10px;white-space:nowrap}
+td{padding:10px 11px;border-bottom:1px solid var(--faint)}
+.tfoot-row td{border-top:2px solid rgba(245,158,11,.4);background:var(--card);font-weight:700}
+
+/* EMPTY */
+.empty{color:var(--muted);text-align:center;padding:50px 0;font-size:14px}
+
+/* TOAST */
+#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:var(--green);color:#000;font-weight:700;padding:10px 22px;border-radius:8px;font-size:13px;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none}
+
+/* MOBILE */
+@media(max-width:540px){
+  .logo-t{font-size:11px;letter-spacing:2px}
+  #main{padding:14px 10px 80px}
+  .stat-grid{grid-template-columns:repeat(2,1fr);gap:8px}
+  .stat-card{padding:12px 14px}
+  .stat-val{font-size:18px}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<div id="nav">
+  <div class="logo">
+    <span style="font-size:22px">🚛</span>
+    <div>
+      <div class="logo-t">FREIGHT OS</div>
+      <div class="logo-s">TRIP &amp; PAY TRACKER</div>
+    </div>
+  </div>
+  <button class="nav-btn active" onclick="showTab('dashboard')">Dashboard</button>
+  <button class="nav-btn" onclick="showTab('trips')">Trips</button>
+  <button class="nav-btn" onclick="showTab('addtrip')">Add Trip</button>
+  <button class="nav-btn" onclick="showTab('pay')">Pay</button>
+  <button id="exportBtn" onclick="exportCSV()">⬇ Export CSV</button>
+</div>
+
+<!-- FILTER BAR -->
+<div id="filterBar">
+  <select id="monthFilter" onchange="render()">
+    <option value="">All Time</option>
+  </select>
+  <input id="searchBox" placeholder="Search driver, route, client, vehicle…" oninput="render()">
+  <span id="tripCount"></span>
+</div>
+
+<!-- MAIN -->
+<div id="main"></div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ─── State ───────────────────────────────────────────────────────────────────
+let trips = [];
+let editIndex = null;
+let currentTab = 'dashboard';
+
+const STATUSES = ['Scheduled','In Transit','Completed'];
+
+// ─── Persistence ─────────────────────────────────────────────────────────────
+function save() { try { localStorage.setItem('freightOS_trips', JSON.stringify(trips)); } catch(e){} }
+function load() {
+  try {
+    const s = localStorage.getItem('freightOS_trips');
+    if (s) trips = JSON.parse(s);
+  } catch(e) {}
+}
+
+// ─── Helpers ─────────────────────────────────────────────────────────────────
+const INR   = n => '₹' + Number(n||0).toLocaleString('en-IN');
+const KM    = n => Number(n||0).toLocaleString('en-IN') + ' km';
+const num   = n => Number(n||0);
+
+function tripRevenue(t) {
+  return t.flat_rate && num(t.flat_rate) > 0
+    ? num(t.flat_rate)
+    : num(t.load_weight_tonnes) * num(t.rate_per_tonne);
+}
+function tripExpenses(t) {
+  return num(t.diesel_cost) + num(t.toll_charges) + num(t.other_expenses) + num(t.driver_salary);
+}
+function tripNet(t) { return tripRevenue(t) - tripExpenses(t); }
+function fuelEff(t) {
+  const km = num(t.odo_close) - num(t.odo_open);
+  const L  = num(t.fuel_liters);
+  return km > 0 && L > 0 ? (km/L).toFixed(2) : null;
+}
+
+function statusTag(s) {
+  if (s==='Completed')  return '<span class="tag tag-green">✅ Completed</span>';
+  if (s==='In Transit') return '<span class="tag tag-amber">🚛 In Transit</span>';
+  return '<span class="tag tag-blue">📋 Scheduled</span>';
+}
+
+function getFilteredTrips() {
+  const month  = document.getElementById('monthFilter').value;
+  const search = (document.getElementById('searchBox').value||'').toLowerCase().trim();
+  return trips.filter(t => {
+    if (month && !(t.date||'').startsWith(month)) return false;
+    if (search) {
+      const hay = [t.origin,t.destination,t.driver_name,t.vehicle_number,t.client,t.commodity]
+        .map(x=>(x||'').toLowerCase()).join(' ');
+      if (!hay.includes(search)) return false;
+    }
+    return true;
+  });
+}
+
+function rebuildMonthFilter() {
+  const sel = document.getElementById('monthFilter');
+  const cur = sel.value;
+  const months = [...new Set(trips.map(t=>(t.date||'').slice(0,7)).filter(Boolean))].sort().reverse();
+  sel.innerHTML = '<option value="">All Time</option>' +
+    months.map(m=>`<option value="${m}"${m===cur?' selected':''}>${m}</option>`).join('');
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.style.opacity = '1';
+  setTimeout(()=>{ el.style.opacity='0'; }, 2200);
+}
+
+// ─── Tab routing ──────────────────────────────────────────────────────────────
+function showTab(tab, resetForm=true) {
+  currentTab = tab;
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const idx = ['dashboard','trips','addtrip','pay'].indexOf(tab);
+  document.querySelectorAll('.nav-btn')[idx]?.classList.add('active');
+  if (tab !== 'addtrip' && resetForm) { editIndex = null; }
+  render();
+}
+
+// ─── Render router ────────────────────────────────────────────────────────────
+function render() {
+  rebuildMonthFilter();
+  const ft = getFilteredTrips();
+  document.getElementById('tripCount').textContent = ft.length + ' trip' + (ft.length!==1?'s':'');
+  const main = document.getElementById('main');
+  if (currentTab==='dashboard') main.innerHTML = renderDashboard(ft);
+  else if (currentTab==='trips') main.innerHTML = renderTrips(ft);
+  else if (currentTab==='addtrip') main.innerHTML = renderForm();
+  else if (currentTab==='pay') main.innerHTML = renderPay(ft);
+  bindFormEvents();
+}
+
+// ─── DASHBOARD ────────────────────────────────────────────────────────────────
+function renderDashboard(ft) {
+  const rev = ft.reduce((a,t)=>a+tripRevenue(t),0);
+  const exp = ft.reduce((a,t)=>a+tripExpenses(t),0);
+  const net = rev - exp;
+  const adv = ft.reduce((a,t)=>a+num(t.driver_advance),0);
+  const sal = ft.reduce((a,t)=>a+num(t.driver_salary),0);
+  const km  = ft.reduce((a,t)=>a+num(t.km),0);
+  const done= ft.filter(t=>t.status==='Completed').length;
+
+  return `
+  <div class="sh">Overview</div>
+  <div class="stat-grid">
+    ${statCard('Total Revenue', INR(rev), 'var(--green)')}
+    ${statCard('Total Expenses', INR(exp), 'var(--red)')}
+    ${statCard('Net Profit', INR(net), net>=0?'var(--green)':'var(--red)')}
+    ${statCard('Total KM', KM(km), 'var(--blue)')}
+    ${statCard('Driver Advances', INR(adv), 'var(--amber)')}
+    ${statCard('Salary Due', INR(Math.max(0,sal-adv)), 'var(--purple)')}
+    ${statCard('Trips', ft.length, 'var(--blue)', done+' completed')}
+  </div>
+  <div class="sh">Recent Trips</div>
+  ${ft.length===0 ? '<div class="empty">No trips yet. Tap Add Trip to get started.</div>'
+    : ft.slice(0,6).map((t,i)=>tripCard(t, trips.indexOf(t), false)).join('')}`;
+}
+
+function statCard(label, value, color, sub='') {
+  return `<div class="stat-card" style="border-top:3px solid ${color}">
+    <div class="stat-label">${label}</div>
+    <div class="stat-val" style="color:${color}">${value}</div>
+    ${sub?`<div class="stat-sub">${sub}</div>`:''}
+  </div>`;
+}
+
+// ─── TRIPS ───────────────────────────────────────────────────────────────────
+function renderTrips(ft) {
+  return `
+  <div style="display:flex;align-items:center;margin-bottom:18px">
+    <div class="sh" style="margin:0;border:none;padding:0">All Trips</div>
+    <button class="btn-primary" style="margin-left:auto;padding:8px 18px" onclick="startAdd()">+ ADD TRIP</button>
+  </div>
+  ${ft.length===0 ? '<div class="empty">No trips found.</div>'
+    : ft.map((t,i)=>tripCard(t, trips.indexOf(t), true)).join('')}`;
+}
+
+function tripCard(t, i, full) {
+  const rev = tripRevenue(t), net = tripNet(t);
+  const eff = fuelEff(t);
+  const client = t.client ? `<span class="tag tag-purple">${esc(t.client)}</span>` : '';
+  return `
+  <div class="trip-card ${t.status}">
+    <div class="trip-top">
+      <span style="font-size:11px;color:var(--muted);min-width:85px">${t.date||''}</span>
+      ${client}
+      <div class="trip-route">
+        <span class="from">${esc(t.origin)}</span>
+        <span class="arrow">→</span>
+        <span class="to">${esc(t.destination)}</span>
+      </div>
+      ${statusTag(t.status)}
+      <span style="color:var(--green);font-weight:800;font-size:15px">${INR(rev)}</span>
+    </div>
+    ${full ? `
+    <div class="trip-meta">
+      ${t.driver_name?`<span>👤 ${esc(t.driver_name)}</span>`:''}
+      ${t.vehicle_number?`<span>🚛 ${esc(t.vehicle_number)}</span>`:''}
+      ${t.km?`<span>📍 ${KM(t.km)}</span>`:''}
+      ${t.commodity?`<span>📦 ${esc(t.commodity)}</span>`:''}
+    </div>
+    <div class="field-grid">
+      ${fieldBox('Net Profit', INR(net), net>=0?'var(--green)':'var(--red)')}
+      ${fieldBox('Diesel', INR(t.diesel_cost), 'var(--amber)')}
+      ${fieldBox('Toll', INR(t.toll_charges), 'var(--amber)')}
+      ${fieldBox('Other Exp', INR(t.other_expenses), 'var(--amber)')}
+      ${t.load_weight_tonnes?fieldBox('Load', t.load_weight_tonnes+' t', 'var(--text)'):''}
+      ${eff?fieldBox('Fuel Eff.', eff+' km/L', 'var(--green)'):''}
+      ${t.driver_salary?fieldBox('Salary', INR(t.driver_salary), 'var(--purple)'):''}
+      ${t.driver_advance?fieldBox('Advance', INR(t.driver_advance), 'var(--amber)'):''}
+    </div>
+    ${t.notes?`<div class="trip-notes">📝 ${esc(t.notes)}</div>`:''}
+    <div class="trip-actions">
+      ${t.status==='Scheduled'?`<button class="act-btn" style="background:rgba(245,158,11,.15);color:var(--amber);border:1px solid rgba(245,158,11,.3)" onclick="setStatus(${i},'In Transit')">🚛 Start Trip</button>`:''}
+      ${t.status!=='Completed'?`<button class="act-btn" style="background:var(--greenD);color:var(--green);border:1px solid rgba(34,197,94,.3)" onclick="setStatus(${i},'Completed')">✅ Mark Done</button>`:''}
+      <button class="act-btn" style="background:var(--blueD);color:var(--blue);border:1px solid rgba(56,189,248,.3)" onclick="startEdit(${i})">✏️ Edit</button>
+      <button class="act-btn" style="background:var(--redD);color:var(--red);border:1px solid rgba(239,68,68,.3)" onclick="deleteTrip(${i})">🗑️ Delete</button>
+    </div>` : ''}
+  </div>`;
+}
+
+function fieldBox(label, value, color='var(--text)') {
+  return `<div class="field-box">
+    <div class="field-label">${label}</div>
+    <div class="field-val" style="color:${color}">${value||'—'}</div>
+  </div>`;
+}
+
+// ─── FORM ────────────────────────────────────────────────────────────────────
+function renderForm() {
+  const t = editIndex !== null ? trips[editIndex] : {};
+  const v = k => esc(t[k]||'');
+  const sel = (k,opts) => opts.map(o=>`<option${t[k]===o?' selected':''}>${o}</option>`).join('');
+
+  return `
+  <div class="sh">${editIndex!==null?'✏️ Edit Trip':'➕ New Trip'}</div>
+  <div class="form-card">
+
+    <div class="sh">Basic Information</div>
+    <div class="form-grid" id="fg-basic">
+      ${fg('date','Date *','date',v('date'))}
+      ${fg('client','Client / Party','text',v('client'),'e.g. Sharma Logistics')}
+      ${fg('origin','Origin *','text',v('origin'),'City, State')}
+      ${fg('destination','Destination *','text',v('destination'),'City, State')}
+      ${fg('km','Distance (km)','number',v('km'),'0')}
+      ${fg('commodity','Commodity','text',v('commodity'),'Steel, Cement…')}
+      ${fg('vehicle_number','Vehicle No.','text',v('vehicle_number'),'MH 12 AB 1234')}
+      ${fg('driver_name','Driver Name','text',v('driver_name'),'Full name')}
+    </div>
+
+    <div class="sh">Revenue</div>
+    <div class="form-grid">
+      ${fg('load_weight_tonnes','Load Weight (tonnes)','number',v('load_weight_tonnes'),'0')}
+      ${fg('rate_per_tonne','Rate per Tonne (₹)','number',v('rate_per_tonne'),'0')}
+      ${fg('flat_rate','Flat Rate (₹) — overrides','number',v('flat_rate'),'0')}
+    </div>
+
+    <div class="sh">Expenses</div>
+    <div class="form-grid">
+      ${fg('diesel_cost','Diesel Cost (₹)','number',v('diesel_cost'),'0')}
+      ${fg('toll_charges','Toll Charges (₹)','number',v('toll_charges'),'0')}
+      ${fg('other_expenses','Other Expenses (₹)','number',v('other_expenses'),'0')}
+    </div>
+
+    <div class="sh">⛽ Fuel & Odometer</div>
+    <div class="form-grid">
+      ${fg('odo_open','Odometer Open (km)','number',v('odo_open'),'e.g. 125000')}
+      ${fg('odo_close','Odometer Close (km)','number',v('odo_close'),'e.g. 125800')}
+      ${fg('fuel_liters','Fuel Filled (L)','number',v('fuel_liters'),'e.g. 120')}
+    </div>
+    <div id="fuelPreview"></div>
+
+    <div class="sh">👤 Driver Payment</div>
+    <div class="form-grid">
+      ${fg('driver_salary','Driver Salary (₹)','number',v('driver_salary'),'0')}
+      ${fg('driver_advance','Driver Advance (₹)','number',v('driver_advance'),'0')}
+    </div>
+    <div id="driverPreview"></div>
+
+    <div id="revenuePreview"></div>
+
+    <div class="sh">Status & Notes</div>
+    <div class="form-grid" style="grid-template-columns:200px 1fr">
+      <div class="form-group">
+        <label>Status</label>
+        <select name="status" id="f_status">${sel('status',STATUSES)}</select>
+      </div>
+      <div class="form-group">
+        <label>Notes</label>
+        <textarea name="notes" id="f_notes" placeholder="Extra notes…">${v('notes')}</textarea>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn-primary" onclick="submitForm()">${editIndex!==null?'💾 SAVE CHANGES':'➕ ADD TRIP'}</button>
+      <button class="btn-secondary" onclick="showTab('trips')">Cancel</button>
+    </div>
+  </div>`;
+}
+
+function fg(name, label, type, value='', ph='') {
+  return `<div class="form-group">
+    <label>${label}</label>
+    <input type="${type}" id="f_${name}" name="${name}" value="${value}" placeholder="${ph}" oninput="updatePreviews()">
+  </div>`;
+}
+
+function bindFormEvents() {
+  // Previews already wired via oninput; call once to populate on edit load
+  if (currentTab==='addtrip') updatePreviews();
+}
+
+function getFormVal(id) { const el=document.getElementById(id); return el?el.value:''; }
+
+function updatePreviews() {
+  const odoOpen  = num(getFormVal('f_odo_open'));
+  const odoClose = num(getFormVal('f_odo_close'));
+  const liters   = num(getFormVal('f_fuel_liters'));
+  const distKm   = odoClose - odoOpen;
+
+  // Fuel preview
+  const fp = document.getElementById('fuelPreview');
+  if (fp && odoOpen && odoClose) {
+    let html = `<div class="fuel-preview">
+      <div class="preview-item"><label>Distance</label><div class="pval" style="color:var(--blue)">${KM(distKm)}</div></div>`;
+    if (liters > 0) html += `<div class="preview-item"><label>Fuel Efficiency</label><div class="pval" style="color:var(--green)">${(distKm/liters).toFixed(2)} km/L</div></div>`;
+    if (liters > 0 && num(getFormVal('f_diesel_cost')) > 0)
+      html += `<div class="preview-item"><label>Cost / km</label><div class="pval" style="color:var(--amber)">₹${(num(getFormVal('f_diesel_cost'))/distKm).toFixed(2)}</div></div>`;
+    html += `</div>`;
+    fp.innerHTML = html;
+  } else if (fp) fp.innerHTML='';
+
+  // Driver preview
+  const dp = document.getElementById('driverPreview');
+  const sal = num(getFormVal('f_driver_salary'));
+  const adv = num(getFormVal('f_driver_advance'));
+  if (dp && sal > 0) {
+    dp.innerHTML = `<div style="padding:10px 14px;background:var(--amberD);border:1px solid rgba(245,158,11,.3);border-radius:8px;margin-bottom:14px;font-size:13px;font-weight:700;color:var(--amber)">
+      Balance Due: ${INR(Math.max(0,sal-adv))}</div>`;
+  } else if (dp) dp.innerHTML='';
+
+  // Revenue preview
+  const rp = document.getElementById('revenuePreview');
+  const flat = num(getFormVal('f_flat_rate'));
+  const wt   = num(getFormVal('f_load_weight_tonnes'));
+  const rate = num(getFormVal('f_rate_per_tonne'));
+  const rev  = flat>0 ? flat : wt*rate;
+  const exp  = num(getFormVal('f_diesel_cost'))+num(getFormVal('f_toll_charges'))+num(getFormVal('f_other_expenses'))+sal;
+  const net  = rev - exp;
+  if (rp && rev > 0) {
+    rp.innerHTML = `<div class="preview-box" style="margin-bottom:16px">
+      <div class="preview-item"><label>Revenue</label><div class="pval" style="color:var(--green)">${INR(rev)}</div></div>
+      <div class="preview-item"><label>Expenses</label><div class="pval" style="color:var(--red)">${INR(exp)}</div></div>
+      <div class="preview-item"><label>Net Profit</label><div class="pval" style="color:${net>=0?'var(--green)':'var(--red)'}">${INR(net)}</div></div>
+    </div>`;
+  } else if (rp) rp.innerHTML='';
+}
+
+function submitForm() {
+  const fields = ['date','client','origin','destination','km','load_weight_tonnes','rate_per_tonne',
+    'flat_rate','diesel_cost','toll_charges','other_expenses','commodity','vehicle_number',
+    'driver_name','odo_open','odo_close','fuel_liters','driver_advance','driver_salary','notes'];
+  const t = {};
+  for (const f of fields) {
+    const el = document.getElementById('f_'+f);
+    t[f] = el ? el.value : '';
+  }
+  t.status = getFormVal('f_status') || 'Scheduled';
+
+  if (!t.date || !t.origin || !t.destination) {
+    alert('Please fill in Date, Origin, and Destination.');
+    return;
+  }
+  if (editIndex !== null) {
+    trips[editIndex] = t;
+    editIndex = null;
+    toast('Trip updated ✓');
+  } else {
+    trips.unshift(t);
+    toast('Trip added ✓');
+  }
+  save();
+  showTab('trips');
+}
+
+// ─── PAY TAB ──────────────────────────────────────────────────────────────────
+function renderPay(ft) {
+  const totRev = ft.reduce((a,t)=>a+tripRevenue(t),0);
+  const totExp = ft.reduce((a,t)=>a+tripExpenses(t),0);
+  const totNet = totRev-totExp;
+  const totSal = ft.reduce((a,t)=>a+num(t.driver_salary),0);
+  const totAdv = ft.reduce((a,t)=>a+num(t.driver_advance),0);
+  const totBal = Math.max(0,totSal-totAdv);
+
+  return `
+  <div class="sh">Driver Payments</div>
+  <div class="stat-grid" style="margin-bottom:26px">
+    ${statCard('Total Revenue', INR(totRev), 'var(--green)')}
+    ${statCard('Total Expenses', INR(totExp), 'var(--red)')}
+    ${statCard('Net Profit', INR(totNet), totNet>=0?'var(--green)':'var(--red)')}
+    ${statCard('Total Salary', INR(totSal), 'var(--purple)')}
+    ${statCard('Total Advance', INR(totAdv), 'var(--amber)')}
+    ${statCard('Balance Due', INR(totBal), 'var(--red)')}
+  </div>
+  <div class="sh">Per-Trip Breakdown</div>
+  ${ft.length===0 ? '<div class="empty">No trips to show.</div>' : `
+  <div class="pay-table-wrap">
+  <table>
+    <thead><tr>
+      <th>Date</th><th>Driver</th><th>Client</th><th>Route</th>
+      <th>Revenue</th><th>Expenses</th><th>Net</th>
+      <th>Salary</th><th>Advance</th><th>Balance</th>
+    </tr></thead>
+    <tbody>
+      ${ft.map(t=>{
+        const rev=tripRevenue(t),exp=tripExpenses(t),net=rev-exp;
+        const bal=Math.max(0,num(t.driver_salary)-num(t.driver_advance));
+        return `<tr>
+          <td style="color:var(--muted);white-space:nowrap">${t.date||''}</td>
+          <td style="font-weight:600">${esc(t.driver_name)||'—'}</td>
+          <td style="color:var(--purple)">${esc(t.client)||'—'}</td>
+          <td style="white-space:nowrap"><span style="color:var(--amber)">${esc(t.origin)}</span>
+            <span style="color:var(--muted);margin:0 4px">→</span>
+            <span style="color:var(--blue)">${esc(t.destination)}</span></td>
+          <td style="color:var(--green);font-weight:700">${INR(rev)}</td>
+          <td style="color:var(--red)">${INR(exp)}</td>
+          <td style="font-weight:700;color:${net>=0?'var(--green)':'var(--red)'}">${INR(net)}</td>
+          <td style="color:var(--purple)">${INR(t.driver_salary)}</td>
+          <td style="color:var(--amber)">${INR(t.driver_advance)}</td>
+          <td style="font-weight:700;color:${bal>0?'var(--red)':'var(--green)'}">${INR(bal)}</td>
+        </tr>`;
+      }).join('')}
+    </tbody>
+    <tfoot><tr class="tfoot-row">
+      <td colspan="4" style="color:var(--amber)">TOTALS</td>
+      <td style="color:var(--green)">${INR(totRev)}</td>
+      <td style="color:var(--red)">${INR(totExp)}</td>
+      <td style="color:${totNet>=0?'var(--green)':'var(--red)'};font-size:15px">${INR(totNet)}</td>
+      <td style="color:var(--purple)">${INR(totSal)}</td>
+      <td style="color:var(--amber)">${INR(totAdv)}</td>
+      <td style="color:var(--red);font-size:15px">${INR(totBal)}</td>
+    </tr></tfoot>
+  </table>
+  </div>`}`;
+}
+
+// ─── Actions ──────────────────────────────────────────────────────────────────
+function startAdd() {
+  editIndex = null;
+  showTab('addtrip');
+}
+function startEdit(i) {
+  editIndex = i;
+  showTab('addtrip', false);
+}
+function deleteTrip(i) {
+  if (confirm('Delete this trip?')) {
+    trips.splice(i,1);
+    save();
+    toast('Trip deleted');
+    render();
+  }
+}
+function setStatus(i, s) {
+  trips[i].status = s;
+  save();
+  toast('Status updated → '+s);
+  render();
+}
+
+// ─── Export CSV ───────────────────────────────────────────────────────────────
+function exportCSV() {
+  if (!trips.length) { alert('No trips to export.'); return; }
+  const headers = ['Date','Client','Driver','Vehicle','Origin','Destination','KM','Commodity',
+    'Status','Load (t)','Rate/t','Flat Rate','Revenue','Diesel','Toll','Other Exp',
+    'Driver Salary','Driver Advance','Net Profit','Odo Open','Odo Close','Fuel (L)','Efficiency (km/L)','Notes'];
+  const rows = trips.map(t => [
+    t.date, t.client, t.driver_name, t.vehicle_number, t.origin, t.destination,
+    t.km, t.commodity, t.status, t.load_weight_tonnes, t.rate_per_tonne, t.flat_rate,
+    tripRevenue(t), t.diesel_cost, t.toll_charges, t.other_expenses,
+    t.driver_salary, t.driver_advance, tripNet(t),
+    t.odo_open, t.odo_close, t.fuel_liters, fuelEff(t)||'', t.notes
+  ].map(v => `"${(v||'').toString().replace(/"/g,'""')}"`));
+  const csv = [headers.join(','), ...rows.map(r=>r.join(','))].join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'freight_os_trips.csv';
+  a.click();
+  toast('CSV exported ✓');
+}
+
+// ─── XSS safety ───────────────────────────────────────────────────────────────
+function esc(s) {
+  return (s||'').toString()
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+// ─── Boot ─────────────────────────────────────────────────────────────────────
+load();
+render();
+</script>
+</body>
+</html>
